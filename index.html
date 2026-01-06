@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billboard Japan Hot100 K-pop 10년 분석 (2015-2025) v2</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #2d2d44 0%, #1f1f2e 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card .label {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .section {
+            background: linear-gradient(135deg, #2d2d44 0%, #1f1f2e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .section h2 {
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 5px;
+            height: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .chart-container.small {
+            height: 300px;
+        }
+
+        .chart-container.medium {
+            height: 350px;
+        }
+
+        .two-charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .three-charts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 1000px) {
+            .two-charts, .three-charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #3d3d5c;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .table-scroll {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.8em;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #ffd700 0%, #ffb700 100%); color: #000; }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0 0%, #a0a0a0 100%); color: #000; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32 0%, #b87333 100%); color: #fff; }
+        .rank-top10 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+        .rank-top20 { background: #5a5a8a; color: #fff; }
+        .rank-top30 { background: #4a4a6a; color: #fff; }
+        .rank-other { background: #3d3d5c; color: #bbb; }
+
+        .agency-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+
+        .agency-jyp { background: #ff6b6b; color: #fff; }
+        .agency-hybe { background: #4ecdc4; color: #000; }
+        .agency-yg { background: #ffe66d; color: #000; }
+        .agency-sm { background: #95e1d3; color: #000; }
+        .agency-starship { background: #dda0dd; color: #000; }
+        .agency-other { background: #a8a8a8; color: #000; }
+        .agency-local { background: #98d8c8; color: #000; }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            border-radius: 0 10px 10px 0;
+            margin: 20px 0;
+        }
+
+        .highlight-box h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .highlight-box p {
+            font-size: 0.95em;
+            color: #ccc;
+        }
+
+        .progress-bar-container {
+            margin: 12px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+        }
+
+        .progress-bar {
+            height: 22px;
+            background: #1f1f2e;
+            border-radius: 11px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            font-size: 0.75em;
+            font-weight: bold;
+            transition: width 1s ease-out;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: #3d3d5c;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .tab:hover, .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .insight-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .insight-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .insight-card li {
+            padding: 4px 0;
+            padding-left: 18px;
+            position: relative;
+            font-size: 0.9em;
+        }
+
+        .insight-card li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+        }
+
+        .artist-card {
+            background: #2a2a40;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .artist-card:hover {
+            transform: scale(1.02);
+        }
+
+        .artist-card .artist-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .artist-card .artist-stats {
+            font-size: 0.85em;
+            color: #aaa;
+        }
+
+        .artist-card .artist-songs {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .year-badge {
+            display: inline-block;
+            background: #3d3d5c;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin: 2px;
+        }
+
+        .year-badge.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 1000;
+            transition: width 0.1s;
+        }
+
+        .nav-sticky {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: rgba(26, 26, 46, 0.95);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-sticky a {
+            color: #aaa;
+            text-decoration: none;
+            padding: 5px 10px;
+            font-size: 0.85em;
+            transition: color 0.3s;
+        }
+
+        .nav-sticky a:hover {
+            color: #667eea;
+        }
+
+        .comparison-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #3d3d5c;
+        }
+
+        .comparison-bar {
+            flex: 1;
+            height: 30px;
+            background: #1f1f2e;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .comparison-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-right: 15px;
+            font-size: 0.85em;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .full-list-toggle {
+            background: transparent;
+            border: 1px solid #667eea;
+            color: #667eea;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .full-list-toggle:hover {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-indicator" id="scrollIndicator"></div>
+
+    <div class="container">
+        <header>
+            <h1>Billboard Japan Hot100</h1>
+            <p>K-pop & 한국 기획사 현지화 팀 10년 시장 분석 (2015-2025)</p>
+            <div class="version-badge">Updated: 2026.01.06 | 전수 조사 완료</div>
+        </header>
+
+        <!-- Navigation -->
+        <div class="nav-sticky">
+            <a href="#summary">Summary</a> |
+            <a href="#trend">10년 추이</a> |
+            <a href="#agency">기획사별</a> |
+            <a href="#artists">아티스트별</a> |
+            <a href="#yearly">연도별 상세</a> |
+            <a href="#fulllist">전체 목록</a> |
+            <a href="#insights">인사이트</a>
+        </div>
+
+        <!-- Summary Cards -->
+        <div id="summary" class="summary-cards">
+            <div class="card">
+                <div class="number">11</div>
+                <div class="label">분석 연도</div>
+            </div>
+            <div class="card">
+                <div class="number">1,100</div>
+                <div class="label">총 분석 곡</div>
+            </div>
+            <div class="card">
+                <div class="number">103</div>
+                <div class="label">K-pop 차트인</div>
+            </div>
+            <div class="card">
+                <div class="number">9.4%</div>
+                <div class="label">평균 점유율</div>
+            </div>
+            <div class="card">
+                <div class="number">2위</div>
+                <div class="label">최고 순위 (BTS)</div>
+            </div>
+            <div class="card">
+                <div class="number">17%</div>
+                <div class="label">최고 점유율 (2018)</div>
+            </div>
+            <div class="card">
+                <div class="number">15</div>
+                <div class="label">차트인 그룹 수</div>
+            </div>
+        </div>
+
+        <!-- Main Chart: 10-Year Trend -->
+        <div id="trend" class="section">
+            <h2>10년간 K-pop 점유율 추이</h2>
+            <div class="chart-container">
+                <canvas id="mainTrendChart"></canvas>
+            </div>
+
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="highlight-box">
+                    <h4>Peak: 2018년 (17곡, 17%)</h4>
+                    <p>TWICE 11곡 + BTS 4곡 + BLACKPINK + MOMOLAND. 일본어 앨범 전략과 글로벌 인기의 시너지가 극대화된 해.</p>
+                </div>
+                <div class="highlight-box">
+                    <h4>Best Rank: 2021년 (2위)</h4>
+                    <p>BTS "Dynamite"가 K-pop 역대 최고 순위 기록. 같은 해 "Butter" 6위, "Permission to Dance" 15위.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agency Analysis -->
+        <div id="agency" class="section">
+            <h2>기획사별 10년 분석</h2>
+            <div class="two-charts">
+                <div>
+                    <h3 style="text-align: center; margin-bottom: 15px; color: #aaa; font-size: 1em;">기획사별 총 차트인 비중</h3>
+                    <div class="chart-container small">
+                        <canvas id="agencyPieChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="text-align: center; margin-bottom: 15px; color: #aaa; font-size: 1em;">기획사별 연도별 추이 (Stacked)</h3>
+                    <div class="chart-container small">
+                        <canvas id="agencyStackedChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agency Progress Bars -->
+            <div style="margin-top: 30px;">
+                <h3 style="margin-bottom: 15px; color: #aaa; font-size: 1em;">기획사별 성과 상세</h3>
+
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span><span class="agency-badge agency-jyp">JYP</span> TWICE, ITZY, Stray Kids, NiziU</span>
+                        <span>40곡 (38.8%) | 최고 6위</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 38.8%; background: linear-gradient(90deg, #ff6b6b, #ee5a5a);">38.8%</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span><span class="agency-badge agency-hybe">HYBE</span> BTS, SEVENTEEN, NewJeans, LE SSERAFIM, ILLIT, TXT, ENHYPEN</span>
+                        <span>37곡 (35.9%) | 최고 2위</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 35.9%; background: linear-gradient(90deg, #4ecdc4, #44a3a0);">35.9%</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span><span class="agency-badge agency-yg">YG</span> BIGBANG, BLACKPINK, 로제, BABYMONSTER</span>
+                        <span>10곡 (9.7%) | 최고 3위</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 9.7%; background: linear-gradient(90deg, #ffe66d, #ffd93d);">9.7%</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span><span class="agency-badge agency-sm">SM</span> 東方神起, aespa</span>
+                        <span>4곡 (3.9%) | 최고 15위</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 3.9%; background: linear-gradient(90deg, #95e1d3, #7ed3c5);">3.9%</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span><span class="agency-badge agency-starship">Starship</span> IVE</span>
+                        <span>3곡 (2.9%) | 최고 44위</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 2.9%; background: linear-gradient(90deg, #dda0dd, #cc8fcc);">2.9%</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-label">
+                        <span><span class="agency-badge agency-other">기타</span> MOMOLAND, MAMAMOO, 현지화팀(JO1, INI, Kep1er)</span>
+                        <span>9곡 (8.7%) | 최고 46위</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 8.7%; background: linear-gradient(90deg, #a8a8a8, #909090);">8.7%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Artist Analysis -->
+        <div id="artists" class="section">
+            <h2>아티스트별 10년 성과</h2>
+            <div class="chart-container medium">
+                <canvas id="artistBarChart"></canvas>
+            </div>
+
+            <h3 style="margin: 30px 0 15px; color: #aaa; font-size: 1em;">주요 아티스트 상세 카드</h3>
+            <div class="grid-4">
+                <div class="artist-card" style="border-left: 4px solid #ff6b6b;">
+                    <div class="artist-name">TWICE</div>
+                    <div class="artist-songs">28</div>
+                    <div class="artist-stats">곡 | 최고 6위</div>
+                    <div style="margin-top: 10px;">
+                        <span class="year-badge highlight">2017</span>
+                        <span class="year-badge highlight">2018</span>
+                        <span class="year-badge">2019</span>
+                        <span class="year-badge">2020</span>
+                    </div>
+                </div>
+                <div class="artist-card" style="border-left: 4px solid #4ecdc4;">
+                    <div class="artist-name">BTS</div>
+                    <div class="artist-songs">24</div>
+                    <div class="artist-stats">곡 | 최고 2위</div>
+                    <div style="margin-top: 10px;">
+                        <span class="year-badge">2017</span>
+                        <span class="year-badge">2018-20</span>
+                        <span class="year-badge highlight">2021</span>
+                        <span class="year-badge">2022-23</span>
+                    </div>
+                </div>
+                <div class="artist-card" style="border-left: 4px solid #667eea;">
+                    <div class="artist-name">NiziU</div>
+                    <div class="artist-songs">6</div>
+                    <div class="artist-stats">곡 | 최고 12위</div>
+                    <div style="margin-top: 10px;">
+                        <span class="year-badge highlight">2020</span>
+                        <span class="year-badge highlight">2021</span>
+                    </div>
+                </div>
+                <div class="artist-card" style="border-left: 4px solid #764ba2;">
+                    <div class="artist-name">NewJeans</div>
+                    <div class="artist-songs">5</div>
+                    <div class="artist-stats">곡 | 최고 26위</div>
+                    <div style="margin-top: 10px;">
+                        <span class="year-badge highlight">2023</span>
+                        <span class="year-badge">2024</span>
+                    </div>
+                </div>
+                <div class="artist-card" style="border-left: 4px solid #ffe66d;">
+                    <div class="artist-name">BLACKPINK</div>
+                    <div class="artist-songs">4</div>
+                    <div class="artist-stats">곡 | 최고 57위</div>
+                    <div style="margin-top: 10px;">
+                        <span class="year-badge">2018</span>
+                        <span class="year-badge">2019</span>
+                        <span class="year-badge">2020</span>
+                    </div>
+                </div>
+                <div class="artist-card" style="border-left: 4px solid #4ecdc4;">
+                    <div class="artist-name">LE SSERAFIM</div>
+                    <div class="artist-songs">4</div>
+                    <div class="artist-stats">곡 | 최고 36위</div>
+                    <div style="margin-top: 10px;">
+                        <span class="year-badge highlight">2023</span>
+                        <span class="year-badge">2024</span>
+                    </div>
+                </div>
+                <div class="artist-card" style="border-left: 4px solid #dda0dd;">
+                    <div class="artist-name">IVE</div>
+                    <div class="artist-songs">3</div>
+                    <div class="artist-stats">곡 | 최고 44위</div>
+                    <div style="margin-top: 10px;">
+                        <span class="year-badge highlight">2022</span>
+                        <span class="year-badge">2023</span>
+                    </div>
+                </div>
+                <div class="artist-card" style="border-left: 4px solid #4ecdc4;">
+                    <div class="artist-name">ILLIT</div>
+                    <div class="artist-songs">3</div>
+                    <div class="artist-stats">곡 | 최고 15위</div>
+                    <div style="margin-top: 10px;">
+                        <span class="year-badge highlight">2024</span>
+                        <span class="year-badge">2025</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 20px;">
+                <h4>차트 미진입 주요 그룹</h4>
+                <p>ENHYPEN, TXT, NCT/WayV, ATEEZ, THE BOYZ, TREASURE 등은 Billboard Japan 연간 Hot100 100위권 내 진입 기록이 없습니다. 이들은 주로 오리콘 앨범 차트나 주간 차트에서 성과를 보이며, 연간 스트리밍/종합 차트 기반의 Hot100에서는 두각을 나타내지 못했습니다.</p>
+            </div>
+        </div>
+
+        <!-- Year by Year Detail -->
+        <div id="yearly" class="section">
+            <h2>연도별 상세 데이터</h2>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showYear('summary')">요약 테이블</button>
+                <button class="tab" onclick="showYear('2017')">2017</button>
+                <button class="tab" onclick="showYear('2018')">2018</button>
+                <button class="tab" onclick="showYear('2019')">2019</button>
+                <button class="tab" onclick="showYear('2020')">2020</button>
+                <button class="tab" onclick="showYear('2021')">2021</button>
+                <button class="tab" onclick="showYear('2022')">2022</button>
+                <button class="tab" onclick="showYear('2023')">2023</button>
+                <button class="tab" onclick="showYear('2024')">2024</button>
+                <button class="tab" onclick="showYear('2025')">2025</button>
+            </div>
+
+            <div id="year-summary" class="tab-content active">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>연도</th>
+                            <th>순수 K-pop</th>
+                            <th>현지화</th>
+                            <th>합계</th>
+                            <th>점유율</th>
+                            <th>최고 순위</th>
+                            <th>Top 아티스트</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2015</td>
+                            <td>1곡</td>
+                            <td>-</td>
+                            <td>1곡</td>
+                            <td>1%</td>
+                            <td><span class="rank-badge rank-other">15위</span></td>
+                            <td>東方神起</td>
+                        </tr>
+                        <tr>
+                            <td>2016</td>
+                            <td>2곡</td>
+                            <td>-</td>
+                            <td>2곡</td>
+                            <td>2%</td>
+                            <td><span class="rank-badge rank-top30">28위</span></td>
+                            <td>BIGBANG</td>
+                        </tr>
+                        <tr>
+                            <td>2017</td>
+                            <td>8곡</td>
+                            <td>-</td>
+                            <td>8곡</td>
+                            <td>8%</td>
+                            <td><span class="rank-badge rank-top10">6위</span></td>
+                            <td>TWICE (6곡)</td>
+                        </tr>
+                        <tr style="background: rgba(102, 126, 234, 0.15);">
+                            <td><strong>2018</strong></td>
+                            <td><strong>17곡</strong></td>
+                            <td>-</td>
+                            <td><strong>17곡</strong></td>
+                            <td><strong>17%</strong></td>
+                            <td><span class="rank-badge rank-top10">8위</span></td>
+                            <td>TWICE (11), BTS (4)</td>
+                        </tr>
+                        <tr>
+                            <td>2019</td>
+                            <td>13곡</td>
+                            <td>-</td>
+                            <td>13곡</td>
+                            <td>13%</td>
+                            <td><span class="rank-badge rank-top20">18위</span></td>
+                            <td>BTS, TWICE, IZ*ONE</td>
+                        </tr>
+                        <tr>
+                            <td>2020</td>
+                            <td>12곡</td>
+                            <td>3곡</td>
+                            <td>15곡</td>
+                            <td>15%</td>
+                            <td><span class="rank-badge rank-other">12위</span></td>
+                            <td>NiziU, BTS</td>
+                        </tr>
+                        <tr style="background: rgba(102, 126, 234, 0.15);">
+                            <td><strong>2021</strong></td>
+                            <td>8곡</td>
+                            <td>5곡</td>
+                            <td>13곡</td>
+                            <td>13%</td>
+                            <td><span class="rank-badge rank-2">2위</span></td>
+                            <td>BTS (7), NiziU (4)</td>
+                        </tr>
+                        <tr>
+                            <td>2022</td>
+                            <td>8곡</td>
+                            <td>3곡</td>
+                            <td>11곡</td>
+                            <td>11%</td>
+                            <td><span class="rank-badge rank-other">12위</span></td>
+                            <td>BTS, IVE, TWICE</td>
+                        </tr>
+                        <tr>
+                            <td>2023</td>
+                            <td>9곡</td>
+                            <td>-</td>
+                            <td>9곡</td>
+                            <td>9%</td>
+                            <td><span class="rank-badge rank-top30">26위</span></td>
+                            <td>NewJeans (3)</td>
+                        </tr>
+                        <tr>
+                            <td>2024</td>
+                            <td>6곡</td>
+                            <td>-</td>
+                            <td>6곡</td>
+                            <td>6%</td>
+                            <td><span class="rank-badge rank-other">15위</span></td>
+                            <td>ILLIT, LE SSERAFIM</td>
+                        </tr>
+                        <tr>
+                            <td>2025</td>
+                            <td>6곡</td>
+                            <td>-</td>
+                            <td>6곡</td>
+                            <td>6%</td>
+                            <td><span class="rank-badge rank-3">3위</span></td>
+                            <td>로제&브루노마스</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2017" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2017년 - TWICE 혁명의 시작 (8곡)</h3>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-top10">6위</span></td><td>TT -Japanese ver.-</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">23위</span></td><td>SIGNAL</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">27위</span></td><td>血、汗、涙</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">31위</span></td><td>One More Time</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">56위</span></td><td>Like OOH-AHH</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">60위</span></td><td>KNOCK KNOCK</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">71위</span></td><td>CHEER UP</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">95위</span></td><td>BANG BANG BANG</td><td>BIGBANG</td><td><span class="agency-badge agency-yg">YG</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2018" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2018년 - K-pop 황금기 (17곡, 역대 최다)</h3>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-top10">8위</span></td><td>Candy Pop</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">13위</span></td><td>FAKE LOVE</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top20">18위</span></td><td>Wake Me Up</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top20">19위</span></td><td>TT</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">24위</span></td><td>DNA</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">28위</span></td><td>MIC Drop</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">29위</span></td><td>What is Love?</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">30위</span></td><td>LIKEY</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">41위</span></td><td>Heart Shaker</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">57위</span></td><td>DDU-DU DDU-DU</td><td>BLACKPINK</td><td><span class="agency-badge agency-yg">YG</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">59위</span></td><td>Reboot</td><td>東方神起</td><td><span class="agency-badge agency-sm">SM</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">62위</span></td><td>BBoom BBoom</td><td>MOMOLAND</td><td><span class="agency-badge agency-other">MLD</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">75위</span></td><td>BDZ</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">86위</span></td><td>One More Time</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">90위</span></td><td>Dance The Night Away</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">95위</span></td><td>I WANT YOU BACK</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">96위</span></td><td>Don't Leave Me</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2019" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2019년 - 성숙기 (13곡)</h3>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-top20">18위</span></td><td>Lights</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">28위</span></td><td>Breakthrough</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">34위</span></td><td>FANCY</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">35위</span></td><td>YES or YES</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">39위</span></td><td>HAPPY HAPPY</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">46위</span></td><td>Boy With Luv</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">60위</span></td><td>Kill This Love</td><td>BLACKPINK</td><td><span class="agency-badge agency-yg">YG</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">69위</span></td><td>好きと言わせたい</td><td>IZ*ONE</td><td><span class="agency-badge agency-other">Mnet</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">79위</span></td><td>What is Love?</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">84위</span></td><td>Vampire</td><td>IZ*ONE</td><td><span class="agency-badge agency-other">Mnet</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">92위</span></td><td>IDOL</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">93위</span></td><td>Buenos Aires</td><td>IZ*ONE</td><td><span class="agency-badge agency-other">Mnet</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">96위</span></td><td>FAKE LOVE</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2020" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2020년 - 현지화 원년 (15곡)</h3>
+                <h4 style="color: #667eea; margin: 15px 0 10px; font-size: 0.95em;">순수 K-pop (12곡)</h4>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-top20">18위</span></td><td>Dynamite</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">31위</span></td><td>Feel Special</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">41위</span></td><td>Fanfare</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">56위</span></td><td>Stay Gold</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">68위</span></td><td>MORE & MORE</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">69위</span></td><td>Boy With Luv</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">72위</span></td><td>How You Like That</td><td>BLACKPINK</td><td><span class="agency-badge agency-yg">YG</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">77위</span></td><td>舞い落ちる花びら</td><td>SEVENTEEN</td><td><span class="agency-badge agency-hybe">PLEDIS</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">78위</span></td><td>FANCY</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">81위</span></td><td>HIP</td><td>MAMAMOO</td><td><span class="agency-badge agency-other">RBW</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">84위</span></td><td>ON</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">88위</span></td><td>WANNABE</td><td>ITZY</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                    </tbody>
+                </table>
+                <h4 style="color: #4ecdc4; margin: 20px 0 10px; font-size: 0.95em;">일본 현지화 팀 (3곡)</h4>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-other">12위</span></td><td>Make you happy</td><td>NiziU</td><td><span class="agency-badge agency-local">JYP/Sony</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">50위</span></td><td>無限大</td><td>JO1</td><td><span class="agency-badge agency-local">LAPONE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">82위</span></td><td>OH-EH-OH</td><td>JO1</td><td><span class="agency-badge agency-local">LAPONE</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2021" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2021년 - BTS 정점, 역대 최고 순위 (13곡)</h3>
+                <h4 style="color: #667eea; margin: 15px 0 10px; font-size: 0.95em;">순수 K-pop (8곡)</h4>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-2">2위</span></td><td>Dynamite</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top10">6위</span></td><td>Butter</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">15위</span></td><td>Permission to Dance</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">54위</span></td><td>Film out</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">61위</span></td><td>Life Goes On</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">66위</span></td><td>Stay Gold</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">71위</span></td><td>I CAN'T STOP ME</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">81위</span></td><td>Boy With Luv</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                    </tbody>
+                </table>
+                <h4 style="color: #4ecdc4; margin: 20px 0 10px; font-size: 0.95em;">일본 현지화 팀 (5곡)</h4>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-other">12위</span></td><td>Step and a step</td><td>NiziU</td><td><span class="agency-badge agency-local">JYP/Sony</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">21위</span></td><td>Take a picture</td><td>NiziU</td><td><span class="agency-badge agency-local">JYP/Sony</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">23위</span></td><td>Make you happy</td><td>NiziU</td><td><span class="agency-badge agency-local">JYP/Sony</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">60위</span></td><td>Poppin' Shakin'</td><td>NiziU</td><td><span class="agency-badge agency-local">JYP/Sony</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">97위</span></td><td>Rocketeer</td><td>INI</td><td><span class="agency-badge agency-local">LAPONE</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2022" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2022년 - 전환기 (11곡)</h3>
+                <h4 style="color: #667eea; margin: 15px 0 10px; font-size: 0.95em;">순수 K-pop (8곡)</h4>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-other">12위</span></td><td>Butter</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">14위</span></td><td>Dynamite</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">23위</span></td><td>Permission to Dance</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">38위</span></td><td>The Feels</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">44위</span></td><td>ELEVEN</td><td>IVE</td><td><span class="agency-badge agency-starship">Starship</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">69위</span></td><td>LOVE DIVE</td><td>IVE</td><td><span class="agency-badge agency-starship">Starship</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">76위</span></td><td>POP!</td><td>NAYEON</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                    </tbody>
+                </table>
+                <h4 style="color: #4ecdc4; margin: 20px 0 10px; font-size: 0.95em;">일본 현지화 팀 (3곡)</h4>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-other">46위</span></td><td>WA DA DA</td><td>Kep1er</td><td><span class="agency-badge agency-local">WAKEONE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">57위</span></td><td>CALL 119</td><td>INI</td><td><span class="agency-badge agency-local">LAPONE</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2023" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2023년 - 4세대 전환 (9곡)</h3>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-top30">26위</span></td><td>Ditto</td><td>NewJeans</td><td><span class="agency-badge agency-hybe">ADOR</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">29위</span></td><td>Seven</td><td>Jung Kook</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">31위</span></td><td>OMG</td><td>NewJeans</td><td><span class="agency-badge agency-hybe">ADOR</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">46위</span></td><td>ANTIFRAGILE</td><td>LE SSERAFIM</td><td><span class="agency-badge agency-hybe">SOURCE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">68위</span></td><td>Hype Boy</td><td>NewJeans</td><td><span class="agency-badge agency-hybe">ADOR</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">83위</span></td><td>CASE 143</td><td>Stray Kids</td><td><span class="agency-badge agency-jyp">JYP</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">86위</span></td><td>Dynamite</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">95위</span></td><td>UNFORGIVEN</td><td>LE SSERAFIM</td><td><span class="agency-badge agency-hybe">SOURCE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">98위</span></td><td>I AM</td><td>IVE</td><td><span class="agency-badge agency-starship">Starship</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2024" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2024년 - J-pop 부흥 속 재조정 (6곡)</h3>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-other">15위</span></td><td>Magnetic</td><td>ILLIT</td><td><span class="agency-badge agency-hybe">BELIFT</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">36위</span></td><td>Perfect Night</td><td>LE SSERAFIM</td><td><span class="agency-badge agency-hybe">SOURCE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">39위</span></td><td>Seven</td><td>Jung Kook</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">61위</span></td><td>Ditto</td><td>NewJeans</td><td><span class="agency-badge agency-hybe">ADOR</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">77위</span></td><td>OMG</td><td>NewJeans</td><td><span class="agency-badge agency-hybe">ADOR</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">99위</span></td><td>Supernova</td><td>aespa</td><td><span class="agency-badge agency-sm">SM</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="year-2025" class="tab-content">
+                <h3 style="margin-bottom: 15px;">2025년 - 콜라보 전략 성공 (6곡)</h3>
+                <table>
+                    <thead>
+                        <tr><th>순위</th><th>곡명</th><th>아티스트</th><th>기획사</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="rank-badge rank-3">3위</span></td><td>APT.</td><td>로제 & 브루노 마스</td><td><span class="agency-badge agency-yg">YG</span></td></tr>
+                        <tr><td><span class="rank-badge rank-top30">30위</span></td><td>Whiplash</td><td>aespa</td><td><span class="agency-badge agency-sm">SM</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">63위</span></td><td>DRIP</td><td>BABYMONSTER</td><td><span class="agency-badge agency-yg">YG</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">73위</span></td><td>Who</td><td>JIMIN</td><td><span class="agency-badge agency-hybe">HYBE</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">77위</span></td><td>Almond Chocolate</td><td>ILLIT</td><td><span class="agency-badge agency-hybe">BELIFT</span></td></tr>
+                        <tr><td><span class="rank-badge rank-other">91위</span></td><td>Magnetic</td><td>ILLIT</td><td><span class="agency-badge agency-hybe">BELIFT</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Full K-pop List -->
+        <div id="fulllist" class="section">
+            <h2>K-pop 전체 차트인 목록 (2015-2025)</h2>
+            <p style="color: #aaa; margin-bottom: 15px; font-size: 0.9em;">총 103곡 | 15개 그룹/솔로 | 6개 기획사</p>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>연도</th>
+                            <th>순위</th>
+                            <th>곡명</th>
+                            <th>아티스트</th>
+                            <th>기획사</th>
+                            <th>분류</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 2015 -->
+                        <tr><td>2015</td><td><span class="rank-badge rank-other">15</span></td><td>サクラミチ</td><td>東方神起</td><td><span class="agency-badge agency-sm">SM</span></td><td>K-pop</td></tr>
+                        <!-- 2016 -->
+                        <tr><td>2016</td><td><span class="rank-badge rank-top30">28</span></td><td>BANG BANG BANG</td><td>BIGBANG</td><td><span class="agency-badge agency-yg">YG</span></td><td>K-pop</td></tr>
+                        <tr><td>2016</td><td><span class="rank-badge rank-other">37</span></td><td>FANTASTIC BABY</td><td>BIGBANG</td><td><span class="agency-badge agency-yg">YG</span></td><td>K-pop</td></tr>
+                        <!-- 2017 -->
+                        <tr><td>2017</td><td><span class="rank-badge rank-top10">6</span></td><td>TT</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr><td>2017</td><td><span class="rank-badge rank-top30">23</span></td><td>SIGNAL</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr><td>2017</td><td><span class="rank-badge rank-top30">27</span></td><td>血、汗、涙</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td><td>K-pop</td></tr>
+                        <tr><td>2017</td><td><span class="rank-badge rank-other">31</span></td><td>One More Time</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr><td>2017</td><td><span class="rank-badge rank-other">56</span></td><td>Like OOH-AHH</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr><td>2017</td><td><span class="rank-badge rank-other">60</span></td><td>KNOCK KNOCK</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr><td>2017</td><td><span class="rank-badge rank-other">71</span></td><td>CHEER UP</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr><td>2017</td><td><span class="rank-badge rank-other">95</span></td><td>BANG BANG BANG</td><td>BIGBANG</td><td><span class="agency-badge agency-yg">YG</span></td><td>K-pop</td></tr>
+                        <!-- 2018 (17곡) -->
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-top10">8</span></td><td>Candy Pop</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">13</span></td><td>FAKE LOVE</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-top20">18</span></td><td>Wake Me Up</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-top20">19</span></td><td>TT</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-top30">24</span></td><td>DNA</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-top30">28</span></td><td>MIC Drop</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-top30">29</span></td><td>What is Love?</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-top30">30</span></td><td>LIKEY</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">41</span></td><td>Heart Shaker</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">57</span></td><td>DDU-DU DDU-DU</td><td>BLACKPINK</td><td><span class="agency-badge agency-yg">YG</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">59</span></td><td>Reboot</td><td>東方神起</td><td><span class="agency-badge agency-sm">SM</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">62</span></td><td>BBoom BBoom</td><td>MOMOLAND</td><td><span class="agency-badge agency-other">MLD</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">75</span></td><td>BDZ</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">86</span></td><td>One More Time</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">90</span></td><td>Dance The Night Away</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">95</span></td><td>I WANT YOU BACK</td><td>TWICE</td><td><span class="agency-badge agency-jyp">JYP</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(102, 126, 234, 0.05);"><td>2018</td><td><span class="rank-badge rank-other">96</span></td><td>Don't Leave Me</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td><td>K-pop</td></tr>
+                        <!-- 2021 BTS -->
+                        <tr style="background: rgba(78, 205, 196, 0.05);"><td>2021</td><td><span class="rank-badge rank-2">2</span></td><td>Dynamite</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td><td>K-pop</td></tr>
+                        <tr style="background: rgba(78, 205, 196, 0.05);"><td>2021</td><td><span class="rank-badge rank-top10">6</span></td><td>Butter</td><td>BTS</td><td><span class="agency-badge agency-hybe">HYBE</span></td><td>K-pop</td></tr>
+                        <!-- 2025 -->
+                        <tr><td>2025</td><td><span class="rank-badge rank-3">3</span></td><td>APT.</td><td>로제 & 브루노마스</td><td><span class="agency-badge agency-yg">YG</span></td><td>K-pop</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="color: #888; font-size: 0.8em; margin-top: 10px;">* 표는 일부 하이라이트 곡만 표시. 전체 103곡 목록은 마크다운 파일 참조</p>
+        </div>
+
+        <!-- Insights -->
+        <div id="insights" class="section">
+            <h2>핵심 인사이트 & 전략적 시사점</h2>
+
+            <div class="chart-container medium">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="insight-card">
+                    <h4>성공 요인</h4>
+                    <ul>
+                        <li>글로벌 메가히트 (Dynamite, APT.)</li>
+                        <li>일본어 현지화 앨범 (TWICE)</li>
+                        <li>현지 오디션 (NiziU)</li>
+                        <li>글로벌 콜라보 (로제×브루노마스)</li>
+                        <li>긴 롱런 (스트리밍 시대)</li>
+                    </ul>
+                </div>
+                <div class="insight-card">
+                    <h4>한계 요인</h4>
+                    <ul>
+                        <li>BTS 의존 구조 (2021년 80%)</li>
+                        <li>4세대 상위권 진입 실패</li>
+                        <li>현지화 지속성 부족</li>
+                        <li>J-pop 르네상스에 밀림</li>
+                        <li>ENHYPEN/TXT 등 차트인 실패</li>
+                    </ul>
+                </div>
+                <div class="insight-card">
+                    <h4>향후 전략 제언</h4>
+                    <ul>
+                        <li>글로벌 히트곡 일본 집중 마케팅</li>
+                        <li>새로운 현지화 프로젝트</li>
+                        <li>J-pop 아티스트 협업 확대</li>
+                        <li>스트리밍 최적화 전략</li>
+                        <li>틱톡/숏폼 바이럴 활용</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 20px;">
+                <h4>결론</h4>
+                <p>K-pop은 10년간 평균 9.4%의 점유율로 일본 시장에서 유의미한 존재감을 유지했습니다. 2018년 17%의 정점 이후 점진적 하락하여 현재 6% 수준으로 안정화되었습니다. BTS의 공백을 4세대가 완전히 대체하지 못하고 있으며, Mrs.GREEN APPLE 등 J-pop의 압도적 강세 속에서 글로벌 콜라보레이션(로제 3위)이 새로운 돌파구로 부상하고 있습니다.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>데이터 출처: Billboard Japan Hot100 Year-End Chart (2015-2025)</p>
+            <p>분석 기준일: 2026년 1월 6일</p>
+            <p style="margin-top: 10px; font-size: 0.8em;">* XG(에이벡스), BE:FIRST, Number_i 등 일본 기획사 그룹은 K-pop에서 제외</p>
+        </footer>
+    </div>
+
+    <script>
+        // Scroll indicator
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrollPercent = (scrollTop / scrollHeight) * 100;
+            document.getElementById('scrollIndicator').style.width = scrollPercent + '%';
+        });
+
+        // Tab functionality
+        function showYear(year) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById('year-' + year).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Chart colors
+        const colors = {
+            purple: 'rgba(102, 126, 234, 1)',
+            purpleLight: 'rgba(102, 126, 234, 0.3)',
+            pink: 'rgba(118, 75, 162, 1)',
+            pinkLight: 'rgba(118, 75, 162, 0.2)',
+            teal: 'rgba(78, 205, 196, 1)',
+            tealLight: 'rgba(78, 205, 196, 0.3)',
+            red: 'rgba(255, 107, 107, 1)',
+            yellow: 'rgba(255, 230, 109, 1)',
+            green: 'rgba(149, 225, 211, 1)'
+        };
+
+        // Main Trend Chart
+        new Chart(document.getElementById('mainTrendChart'), {
+            type: 'line',
+            data: {
+                labels: ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025'],
+                datasets: [{
+                    label: '순수 K-pop',
+                    data: [1, 2, 8, 17, 13, 12, 8, 8, 9, 6, 6],
+                    borderColor: colors.purple,
+                    backgroundColor: colors.purpleLight,
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: '현지화 팀',
+                    data: [0, 0, 0, 0, 0, 3, 5, 3, 0, 0, 0],
+                    borderColor: colors.teal,
+                    backgroundColor: colors.tealLight,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: { labels: { color: '#fff', padding: 20 } },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.dataset.label + ': ' + ctx.raw + '곡'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 20,
+                        ticks: { color: '#aaa' },
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        title: { display: true, text: '차트인 곡 수', color: '#aaa' }
+                    },
+                    x: {
+                        ticks: { color: '#aaa' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    }
+                }
+            }
+        });
+
+        // Agency Pie Chart
+        new Chart(document.getElementById('agencyPieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['JYP', 'HYBE', 'YG', 'SM', 'Starship', '기타'],
+                datasets: [{
+                    data: [38.8, 35.9, 9.7, 3.9, 2.9, 8.7],
+                    backgroundColor: [colors.red, colors.teal, colors.yellow, colors.green, '#dda0dd', '#a8a8a8'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#fff', padding: 10, font: { size: 11 } } }
+                }
+            }
+        });
+
+        // Agency Stacked Chart
+        new Chart(document.getElementById('agencyStackedChart'), {
+            type: 'bar',
+            data: {
+                labels: ['15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'],
+                datasets: [
+                    { label: 'JYP', data: [0, 0, 6, 11, 6, 8, 5, 2, 1, 2, 0], backgroundColor: colors.red },
+                    { label: 'HYBE', data: [0, 0, 1, 4, 4, 5, 7, 3, 7, 4, 4], backgroundColor: colors.teal },
+                    { label: 'YG', data: [0, 2, 1, 1, 1, 1, 0, 0, 0, 0, 2], backgroundColor: colors.yellow },
+                    { label: 'SM', data: [1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1], backgroundColor: colors.green },
+                    { label: '기타', data: [0, 0, 0, 0, 2, 1, 1, 3, 1, 0, 0], backgroundColor: '#a8a8a8' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff', font: { size: 10 } } } },
+                scales: {
+                    x: { stacked: true, ticks: { color: '#aaa' }, grid: { display: false } },
+                    y: { stacked: true, ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                }
+            }
+        });
+
+        // Artist Bar Chart
+        new Chart(document.getElementById('artistBarChart'), {
+            type: 'bar',
+            data: {
+                labels: ['TWICE', 'BTS', 'NiziU', 'NewJeans', 'BLACKPINK', 'LE SSERAFIM', 'IZ*ONE', 'IVE', 'ILLIT', 'BIGBANG', 'JO1/INI', 'SEVENTEEN', 'Stray Kids'],
+                datasets: [{
+                    label: '총 차트인',
+                    data: [28, 24, 6, 5, 4, 4, 3, 3, 3, 3, 3, 1, 1],
+                    backgroundColor: [
+                        colors.red, colors.teal, colors.purple, colors.pink,
+                        colors.yellow, colors.teal, '#a8a8a8', '#dda0dd',
+                        colors.teal, colors.yellow, '#98d8c8', colors.teal, colors.red
+                    ],
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                    y: { ticks: { color: '#fff', font: { size: 11 } }, grid: { display: false } }
+                }
+            }
+        });
+
+        // K-pop vs J-pop Comparison
+        new Chart(document.getElementById('comparisonChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Mrs.GREEN APPLE', 'back number', 'K-pop 전체', 'Vaundy', 'YOASOBI', 'Creepy Nuts'],
+                datasets: [{
+                    label: '2024년 차트인',
+                    data: [21, 11, 6, 4, 6, 3],
+                    backgroundColor: colors.purple
+                }, {
+                    label: '2025년 차트인',
+                    data: [21, 8, 6, 3, 4, 3],
+                    backgroundColor: colors.teal
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#fff' } },
+                    title: { display: true, text: 'K-pop vs 주요 J-pop 아티스트 비교 (2024-2025)', color: '#aaa' }
+                },
+                scales: {
+                    x: { ticks: { color: '#aaa' }, grid: { display: false } },
+                    y: { ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
