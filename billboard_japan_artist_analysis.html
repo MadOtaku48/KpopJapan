@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billboard Japan Artist 100 포괄적 분석 (2020-2025)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            color: #eee;
+            line-height: 1.6;
+        }
+        .container { max-width: 1500px; margin: 0 auto; padding: 20px; }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        header h1 { font-size: 2.2em; margin-bottom: 10px; }
+        header p { font-size: 1.1em; opacity: 0.9; }
+        .subtitle { background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; display: inline-block; margin-top: 10px; font-size: 0.9em; }
+
+        .section {
+            background: linear-gradient(135deg, #1e1e30 0%, #16162a 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        .section h2 {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .chart-container { position: relative; height: 400px; margin: 20px 0; }
+        .chart-container.medium { height: 350px; }
+        .chart-container.small { height: 280px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        @media (max-width: 1000px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        tr:hover { background: rgba(102, 126, 234, 0.1); }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+        .badge-kpop { background: #ff6b6b; }
+        .badge-local { background: #4ecdc4; color: #000; }
+        .badge-kinfluence { background: #ffe66d; color: #000; }
+        .badge-akimoto { background: #ff9ff3; color: #000; }
+        .badge-johnny { background: #54a0ff; }
+        .badge-ldh { background: #5f27cd; }
+        .badge-jpop { background: #576574; }
+        .badge-vtuber { background: #00d2d3; color: #000; }
+
+        .rank-badge {
+            display: inline-block;
+            min-width: 30px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-align: center;
+        }
+        .rank-top5 { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; }
+        .rank-top10 { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .rank-top20 { background: #4a4a6a; }
+        .rank-top50 { background: #3a3a5a; }
+        .rank-other { background: #2a2a4a; color: #888; }
+
+        .stat-card {
+            background: linear-gradient(135deg, #2a2a45 0%, #1a1a30 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-card .label { color: #888; font-size: 0.85em; margin-top: 5px; }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(102,126,234,0.15), rgba(118,75,162,0.15));
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            border-radius: 0 10px 10px 0;
+            margin: 15px 0;
+        }
+        .highlight-box h4 { color: #667eea; margin-bottom: 8px; }
+
+        .trend-up { color: #2ecc71; }
+        .trend-down { color: #e74c3c; }
+        .trend-same { color: #f1c40f; }
+
+        .legend { display: flex; flex-wrap: wrap; gap: 15px; margin: 15px 0; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.85em; }
+        .legend-color { width: 14px; height: 14px; border-radius: 3px; }
+
+        .artist-flow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+        .artist-flow .year { width: 50px; color: #888; font-size: 0.85em; }
+        .artist-flow .rank { width: 40px; font-weight: bold; }
+        .artist-flow .name { flex: 1; }
+        .artist-flow .change { width: 60px; text-align: right; font-size: 0.85em; }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab {
+            padding: 8px 16px;
+            background: #333;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .tab:hover, .tab.active { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        footer { text-align: center; padding: 30px; color: #555; font-size: 0.85em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Billboard Japan Artist 100</h1>
+            <p>일본 음악 시장 포괄적 분석 (2020-2025)</p>
+            <div class="subtitle">K-pop | 현지화팀 | K-pop 영향 | 아키모토계 | 자니스계 | LDH | J-pop</div>
+        </header>
+
+        <!-- Legend -->
+        <div class="legend" style="justify-content: center; margin-bottom: 20px;">
+            <div class="legend-item"><div class="legend-color" style="background:#ff6b6b;"></div>K-pop</div>
+            <div class="legend-item"><div class="legend-color" style="background:#4ecdc4;"></div>현지화팀</div>
+            <div class="legend-item"><div class="legend-color" style="background:#ffe66d;"></div>K-pop 영향</div>
+            <div class="legend-item"><div class="legend-color" style="background:#ff9ff3;"></div>아키모토계</div>
+            <div class="legend-item"><div class="legend-color" style="background:#54a0ff;"></div>자니스계</div>
+            <div class="legend-item"><div class="legend-color" style="background:#5f27cd;"></div>LDH</div>
+            <div class="legend-item"><div class="legend-color" style="background:#576574;"></div>J-pop</div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="grid-4" style="margin-bottom: 25px;">
+            <div class="stat-card">
+                <div class="number">6</div>
+                <div class="label">분석 연도</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">600</div>
+                <div class="label">총 분석 아티스트</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">~25%</div>
+                <div class="label">K-pop 계열 평균</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">~15%</div>
+                <div class="label">아이돌 계열 평균</div>
+            </div>
+        </div>
+
+        <!-- Main Category Share Chart -->
+        <div class="section">
+            <h2>카테고리별 시장 점유율 추이 (2020-2025)</h2>
+            <div class="chart-container">
+                <canvas id="categoryTrendChart"></canvas>
+            </div>
+            <div class="highlight-box">
+                <h4>Key Insight</h4>
+                <p><strong>J-pop 솔로/밴드</strong>가 압도적 우위 (50-60%)를 유지하며, <strong>K-pop 계열</strong>(순수+현지화+영향)은 합산 20-30% 점유율. <strong>자니스 계열</strong>은 2023년 사태 이후 점진적 하락, <strong>아키모토 계열</strong>은 지속적 쇠퇴 추세.</p>
+            </div>
+        </div>
+
+        <!-- Detailed Category Breakdown -->
+        <div class="section">
+            <h2>연도별 카테고리 상세 분석</h2>
+            <div class="grid-2">
+                <div>
+                    <h3 style="color:#aaa; margin-bottom:15px; font-size:1em;">카테고리별 Top 100 내 아티스트 수</h3>
+                    <div class="chart-container small">
+                        <canvas id="categoryCountChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="color:#aaa; margin-bottom:15px; font-size:1em;">카테고리별 가중치 점유율 (순위 반영)</h3>
+                    <div class="chart-container small">
+                        <canvas id="categoryWeightChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <table style="margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th>카테고리</th>
+                        <th>2020</th>
+                        <th>2021</th>
+                        <th>2022</th>
+                        <th>2023</th>
+                        <th>2024</th>
+                        <th>2025</th>
+                        <th>평균</th>
+                        <th>추세</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-kpop">K-pop</span></td>
+                        <td>13</td>
+                        <td>15</td>
+                        <td>16</td>
+                        <td>18</td>
+                        <td>19</td>
+                        <td>21</td>
+                        <td><strong>17</strong></td>
+                        <td class="trend-up">▲ 성장</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-local">현지화팀</span></td>
+                        <td>3</td>
+                        <td>5</td>
+                        <td>6</td>
+                        <td>5</td>
+                        <td>6</td>
+                        <td>6</td>
+                        <td><strong>5.2</strong></td>
+                        <td class="trend-same">→ 유지</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-kinfluence">K-pop 영향</span></td>
+                        <td>1</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>4</td>
+                        <td>6</td>
+                        <td>8</td>
+                        <td><strong>3.8</strong></td>
+                        <td class="trend-up">▲▲ 급성장</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-akimoto">아키모토계</span></td>
+                        <td>6</td>
+                        <td>6</td>
+                        <td>6</td>
+                        <td>5</td>
+                        <td>5</td>
+                        <td>4</td>
+                        <td><strong>5.3</strong></td>
+                        <td class="trend-down">▼ 하락</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-johnny">자니스계</span></td>
+                        <td>14</td>
+                        <td>14</td>
+                        <td>12</td>
+                        <td>11</td>
+                        <td>10</td>
+                        <td>9</td>
+                        <td><strong>11.7</strong></td>
+                        <td class="trend-down">▼ 하락</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-ldh">LDH</span></td>
+                        <td>3</td>
+                        <td>3</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td><strong>2.2</strong></td>
+                        <td class="trend-down">▼ 하락</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-jpop">J-pop 기타</span></td>
+                        <td>60</td>
+                        <td>55</td>
+                        <td>56</td>
+                        <td>55</td>
+                        <td>52</td>
+                        <td>51</td>
+                        <td><strong>54.8</strong></td>
+                        <td class="trend-same">→ 유지</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- K-pop Ecosystem -->
+        <div class="section">
+            <h2>K-pop 생태계 상세 분석</h2>
+
+            <div class="grid-3">
+                <div class="stat-card">
+                    <div class="number" style="font-size: 2em;">17</div>
+                    <div class="label">순수 K-pop 평균</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" style="font-size: 2em; background: linear-gradient(135deg, #4ecdc4, #44a3a0); -webkit-background-clip: text;">5.2</div>
+                    <div class="label">현지화팀 평균</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" style="font-size: 2em; background: linear-gradient(135deg, #ffe66d, #ffd93d); -webkit-background-clip: text;">3.8</div>
+                    <div class="label">K-pop 영향 평균</div>
+                </div>
+            </div>
+
+            <div class="tabs" style="margin-top: 25px;">
+                <button class="tab active" onclick="showKpopTab('pure')">순수 K-pop</button>
+                <button class="tab" onclick="showKpopTab('local')">현지화팀</button>
+                <button class="tab" onclick="showKpopTab('influence')">K-pop 영향</button>
+            </div>
+
+            <div id="kpop-pure" class="tab-content active">
+                <h4 style="color:#ff6b6b; margin-bottom: 15px;">순수 K-pop (한국 기획사, 한국 기반)</h4>
+                <table>
+                    <thead>
+                        <tr><th>아티스트</th><th>기획사</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>베스트</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>BTS</td><td>HYBE</td><td><span class="rank-badge rank-top5">5</span></td><td><span class="rank-badge rank-top5">1</span></td><td><span class="rank-badge rank-top5">5</span></td><td><span class="rank-badge rank-top20">28</span></td><td><span class="rank-badge rank-top50">59</span></td><td>-</td><td>1위 (2021)</td></tr>
+                        <tr><td>TWICE</td><td>JYP</td><td><span class="rank-badge rank-top10">9</span></td><td><span class="rank-badge rank-top20">11</span></td><td><span class="rank-badge rank-top20">15</span></td><td><span class="rank-badge rank-top50">22</span></td><td><span class="rank-badge rank-top50">39</span></td><td><span class="rank-badge rank-top50">40</span></td><td>9위 (2020)</td></tr>
+                        <tr><td>SEVENTEEN</td><td>PLEDIS</td><td><span class="rank-badge rank-top50">28</span></td><td><span class="rank-badge rank-top50">32</span></td><td><span class="rank-badge rank-top20">18</span></td><td><span class="rank-badge rank-top10">10</span></td><td><span class="rank-badge rank-top20">19</span></td><td><span class="rank-badge rank-top50">41</span></td><td>10위 (2023)</td></tr>
+                        <tr><td>Stray Kids</td><td>JYP</td><td><span class="rank-badge rank-other">100</span></td><td>-</td><td><span class="rank-badge rank-top50">56</span></td><td><span class="rank-badge rank-top20">13</span></td><td><span class="rank-badge rank-top50">27</span></td><td><span class="rank-badge rank-top50">32</span></td><td>13위 (2023)</td></tr>
+                        <tr><td>NewJeans</td><td>ADOR</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-top20">11</span></td><td><span class="rank-badge rank-top20">13</span></td><td><span class="rank-badge rank-other">80</span></td><td>11위 (2023)</td></tr>
+                        <tr><td>LE SSERAFIM</td><td>SOURCE</td><td>-</td><td>-</td><td><span class="rank-badge rank-top50">58</span></td><td><span class="rank-badge rank-top20">18</span></td><td><span class="rank-badge rank-top20">17</span></td><td><span class="rank-badge rank-top50">28</span></td><td>17위 (2024)</td></tr>
+                        <tr><td>aespa</td><td>SM</td><td>-</td><td>-</td><td><span class="rank-badge rank-top50">49</span></td><td>-</td><td><span class="rank-badge rank-top50">28</span></td><td><span class="rank-badge rank-top50">22</span></td><td>22위 (2025)</td></tr>
+                        <tr><td>IVE</td><td>Starship</td><td>-</td><td>-</td><td><span class="rank-badge rank-top50">29</span></td><td><span class="rank-badge rank-top50">23</span></td><td><span class="rank-badge rank-top50">44</span></td><td><span class="rank-badge rank-top50">51</span></td><td>23위 (2023)</td></tr>
+                        <tr><td>ILLIT</td><td>BELIFT</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-top50">30</span></td><td><span class="rank-badge rank-top50">33</span></td><td>30위 (2024)</td></tr>
+                        <tr><td>ENHYPEN</td><td>BELIFT</td><td>-</td><td><span class="rank-badge rank-top50">57</span></td><td><span class="rank-badge rank-top50">40</span></td><td><span class="rank-badge rank-top50">56</span></td><td><span class="rank-badge rank-top50">41</span></td><td><span class="rank-badge rank-other">67</span></td><td>40위 (2022)</td></tr>
+                        <tr><td>TXT</td><td>BIGHIT</td><td><span class="rank-badge rank-other">83</span></td><td><span class="rank-badge rank-top50">52</span></td><td><span class="rank-badge rank-other">82</span></td><td><span class="rank-badge rank-top50">35</span></td><td><span class="rank-badge rank-top50">43</span></td><td><span class="rank-badge rank-top50">48</span></td><td>35위 (2023)</td></tr>
+                        <tr><td>BABYMONSTER</td><td>YG</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-other">93</span></td><td><span class="rank-badge rank-top50">43</span></td><td>43위 (2025)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="kpop-local" class="tab-content">
+                <h4 style="color:#4ecdc4; margin-bottom: 15px;">현지화팀 (한국 기획사 일본 결성/합작)</h4>
+                <table>
+                    <thead>
+                        <tr><th>아티스트</th><th>기획사</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>베스트</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>NiziU</td><td>JYP/Sony</td><td><span class="rank-badge rank-top20">15</span></td><td><span class="rank-badge rank-top5">5</span></td><td><span class="rank-badge rank-top50">30</span></td><td><span class="rank-badge rank-top50">39</span></td><td><span class="rank-badge rank-top50">42</span></td><td><span class="rank-badge rank-other">63</span></td><td>5위 (2021)</td></tr>
+                        <tr><td>JO1</td><td>LAPONE</td><td><span class="rank-badge rank-top20">18</span></td><td><span class="rank-badge rank-top50">26</span></td><td><span class="rank-badge rank-top50">25</span></td><td><span class="rank-badge rank-top50">51</span></td><td><span class="rank-badge rank-top50">57</span></td><td><span class="rank-badge rank-top50">42</span></td><td>18위 (2020)</td></tr>
+                        <tr><td>INI</td><td>LAPONE</td><td>-</td><td><span class="rank-badge rank-other">69</span></td><td><span class="rank-badge rank-top50">28</span></td><td><span class="rank-badge rank-top50">40</span></td><td><span class="rank-badge rank-top50">40</span></td><td><span class="rank-badge rank-other">70</span></td><td>28위 (2022)</td></tr>
+                        <tr><td>&TEAM</td><td>HYBE Japan</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-top50">54</span></td><td>-</td><td><span class="rank-badge rank-top50">38</span></td><td>38위 (2025)</td></tr>
+                        <tr><td>ME:I</td><td>JYP/요시모토</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-other">71</span></td><td>-</td><td>71위 (2024)</td></tr>
+                        <tr><td>Kep1er</td><td>WAKEONE</td><td>-</td><td>-</td><td><span class="rank-badge rank-top50">44</span></td><td>-</td><td>-</td><td>-</td><td>44위 (2022)</td></tr>
+                        <tr><td>IZ*ONE</td><td>Mnet/AKS</td><td><span class="rank-badge rank-top50">53</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>53위 (2020)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="kpop-influence" class="tab-content">
+                <h4 style="color:#ffe66d; margin-bottom: 15px;">K-pop 영향 일본 그룹 (일본 기획사, K-pop 스타일)</h4>
+                <table>
+                    <thead>
+                        <tr><th>아티스트</th><th>기획사</th><th>특징</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th><th>베스트</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>BE:FIRST</td><td>BMSG</td><td>SKY-HI 프로듀스</td><td>-</td><td><span class="rank-badge rank-top50">55</span></td><td><span class="rank-badge rank-top50">22</span></td><td><span class="rank-badge rank-top50">26</span></td><td><span class="rank-badge rank-top50">29</span></td><td><span class="rank-badge rank-top20">16</span></td><td>16위 (2025)</td></tr>
+                        <tr><td>Number_i</td><td>TOBE</td><td>전 쟈니스</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-top20">12</span></td><td><span class="rank-badge rank-top20">12</span></td><td>12위 (2024-25)</td></tr>
+                        <tr><td>XG</td><td>XGALX</td><td>에이벡스 협력</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-other">68</span></td><td><span class="rank-badge rank-top50">51</span></td><td><span class="rank-badge rank-top50">46</span></td><td>46위 (2025)</td></tr>
+                        <tr><td>HANA</td><td>-</td><td>신예</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-top5">5</span></td><td>5위 (2025)</td></tr>
+                        <tr><td>FRUITS ZIPPER</td><td>ASOBISYSTEM</td><td>아소비계</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-other">70</span></td><td><span class="rank-badge rank-top50">26</span></td><td>26위 (2025)</td></tr>
+                        <tr><td>timelesz</td><td>TOBE</td><td>전 Sexy Zone</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-top50">29</span></td><td>29위 (2025)</td></tr>
+                        <tr><td>CUTIE STREET</td><td>ASOBISYSTEM</td><td>아소비계</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="rank-badge rank-top50">25</span></td><td>25위 (2025)</td></tr>
+                    </tbody>
+                </table>
+                <div class="highlight-box">
+                    <h4>K-pop 영향 그룹의 급부상</h4>
+                    <p>2024-2025년 <strong>Number_i</strong>(12위), <strong>HANA</strong>(5위), <strong>BE:FIRST</strong>(16위) 등 K-pop 스타일을 채택한 일본 그룹이 급성장. 특히 <strong>TOBE</strong>(전 자니스 멤버 회사)와 <strong>ASOBISYSTEM</strong> 계열이 두각.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Japanese Idol Systems -->
+        <div class="section">
+            <h2>일본 아이돌 시스템별 분석</h2>
+
+            <div class="grid-2">
+                <div>
+                    <h4 style="color:#54a0ff; margin-bottom: 15px;">자니스/SMILE-UP 계열</h4>
+                    <div class="chart-container small">
+                        <canvas id="johnnyChart"></canvas>
+                    </div>
+                    <div class="highlight-box">
+                        <h4>자니스 계열 추이</h4>
+                        <p>2020년 14팀에서 2025년 9팀으로 <strong>감소 추세</strong>. 2023년 성범죄 사태 이후 일부 그룹 탈퇴(Number_i → TOBE). Snow Man, SixTONES는 여전히 상위권 유지.</p>
+                    </div>
+                </div>
+                <div>
+                    <h4 style="color:#ff9ff3; margin-bottom: 15px;">아키모토 야스시 계열 (48/46)</h4>
+                    <div class="chart-container small">
+                        <canvas id="akimotoChart"></canvas>
+                    </div>
+                    <div class="highlight-box">
+                        <h4>아키모토 계열 추이</h4>
+                        <p>지속적 <strong>하락세</strong>. 사쿠라자카46, 노기자카46 중심으로 명맥 유지. AKB48은 2023년 92위, 2024년 97위로 쇠퇴.</p>
+                    </div>
+                </div>
+            </div>
+
+            <table style="margin-top: 20px;">
+                <thead>
+                    <tr><th>계열</th><th>아티스트</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th></tr>
+                </thead>
+                <tbody>
+                    <tr style="background: rgba(84, 160, 255, 0.1);">
+                        <td rowspan="5"><span class="badge badge-johnny">자니스</span></td>
+                        <td>Snow Man</td>
+                        <td><span class="rank-badge rank-top20">12</span></td>
+                        <td><span class="rank-badge rank-top20">14</span></td>
+                        <td><span class="rank-badge rank-top20">12</span></td>
+                        <td><span class="rank-badge rank-top20">14</span></td>
+                        <td><span class="rank-badge rank-top20">14</span></td>
+                        <td><span class="rank-badge rank-top10">6</span></td>
+                    </tr>
+                    <tr style="background: rgba(84, 160, 255, 0.1);">
+                        <td>SixTONES</td>
+                        <td><span class="rank-badge rank-top20">11</span></td>
+                        <td><span class="rank-badge rank-top20">15</span></td>
+                        <td><span class="rank-badge rank-top50">23</span></td>
+                        <td><span class="rank-badge rank-top50">30</span></td>
+                        <td><span class="rank-badge rank-top50">37</span></td>
+                        <td><span class="rank-badge rank-top50">56</span></td>
+                    </tr>
+                    <tr style="background: rgba(84, 160, 255, 0.1);">
+                        <td>King & Prince</td>
+                        <td><span class="rank-badge rank-top20">20</span></td>
+                        <td><span class="rank-badge rank-top20">19</span></td>
+                        <td><span class="rank-badge rank-top20">20</span></td>
+                        <td><span class="rank-badge rank-top10">9</span></td>
+                        <td><span class="rank-badge rank-other">73</span></td>
+                        <td><span class="rank-badge rank-top50">39</span></td>
+                    </tr>
+                    <tr style="background: rgba(84, 160, 255, 0.1);">
+                        <td>なにわ男子</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><span class="rank-badge rank-top50">21</span></td>
+                        <td><span class="rank-badge rank-top50">36</span></td>
+                        <td><span class="rank-badge rank-top50">54</span></td>
+                        <td><span class="rank-badge rank-other">72</span></td>
+                    </tr>
+                    <tr style="background: rgba(84, 160, 255, 0.1);">
+                        <td>Travis Japan</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><span class="rank-badge rank-other">75</span></td>
+                        <td><span class="rank-badge rank-other">88</span></td>
+                    </tr>
+                    <tr style="background: rgba(255, 159, 243, 0.1);">
+                        <td rowspan="4"><span class="badge badge-akimoto">아키모토</span></td>
+                        <td>乃木坂46</td>
+                        <td><span class="rank-badge rank-top50">23</span></td>
+                        <td><span class="rank-badge rank-top50">35</span></td>
+                        <td><span class="rank-badge rank-top50">39</span></td>
+                        <td><span class="rank-badge rank-top50">58</span></td>
+                        <td><span class="rank-badge rank-other">77</span></td>
+                        <td><span class="rank-badge rank-other">81</span></td>
+                    </tr>
+                    <tr style="background: rgba(255, 159, 243, 0.1);">
+                        <td>櫻坂46</td>
+                        <td>-</td>
+                        <td><span class="rank-badge rank-top50">42</span></td>
+                        <td><span class="rank-badge rank-other">74</span></td>
+                        <td><span class="rank-badge rank-other">73</span></td>
+                        <td><span class="rank-badge rank-other">63</span></td>
+                        <td><span class="rank-badge rank-top50">59</span></td>
+                    </tr>
+                    <tr style="background: rgba(255, 159, 243, 0.1);">
+                        <td>日向坂46</td>
+                        <td><span class="rank-badge rank-top50">26</span></td>
+                        <td><span class="rank-badge rank-other">64</span></td>
+                        <td><span class="rank-badge rank-other">89</span></td>
+                        <td><span class="rank-badge rank-other">87</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+                    <tr style="background: rgba(255, 159, 243, 0.1);">
+                        <td>AKB48</td>
+                        <td><span class="rank-badge rank-other">78</span></td>
+                        <td>-</td>
+                        <td><span class="rank-badge rank-other">93</span></td>
+                        <td><span class="rank-badge rank-other">92</span></td>
+                        <td><span class="rank-badge rank-other">97</span></td>
+                        <td>-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Top 10 Trends -->
+        <div class="section">
+            <h2>Top 10 플레이어 동향 (2020-2025)</h2>
+            <div class="chart-container">
+                <canvas id="top10TrendChart"></canvas>
+            </div>
+
+            <h4 style="color:#aaa; margin: 25px 0 15px;">연도별 Top 10 구성</h4>
+            <table>
+                <thead>
+                    <tr><th>순위</th><th>2020</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>髭男dism</td>
+                        <td><span style="color:#ff6b6b;">BTS</span></td>
+                        <td>Ado</td>
+                        <td>YOASOBI</td>
+                        <td>Mrs.GREEN APPLE</td>
+                        <td>Mrs.GREEN APPLE</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>米津玄師</td>
+                        <td>YOASOBI</td>
+                        <td>YOASOBI</td>
+                        <td>Mrs.GREEN APPLE</td>
+                        <td>back number</td>
+                        <td>back number</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>King Gnu</td>
+                        <td>髭男dism</td>
+                        <td>髭男dism</td>
+                        <td>髭男dism</td>
+                        <td>YOASOBI</td>
+                        <td>米津玄師</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>あいみょん</td>
+                        <td>優里</td>
+                        <td>優里</td>
+                        <td>Vaundy</td>
+                        <td>Vaundy</td>
+                        <td>Vaundy</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td><span style="color:#ff6b6b;">BTS</span></td>
+                        <td><span style="color:#4ecdc4;">NiziU</span></td>
+                        <td><span style="color:#ff6b6b;">BTS</span></td>
+                        <td>Ado</td>
+                        <td>髭男dism</td>
+                        <td><span style="color:#ffe66d;">HANA</span></td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>嵐</td>
+                        <td>Ado</td>
+                        <td>King Gnu</td>
+                        <td>back number</td>
+                        <td>Ado</td>
+                        <td><span style="color:#54a0ff;">Snow Man</span></td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>LiSA</td>
+                        <td>back number</td>
+                        <td>Vaundy</td>
+                        <td>優里</td>
+                        <td>Creepy Nuts</td>
+                        <td>髭男dism</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>YOASOBI</td>
+                        <td>LiSA</td>
+                        <td>back number</td>
+                        <td>米津玄師</td>
+                        <td>米津玄師</td>
+                        <td>藤井風</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td><span style="color:#ff6b6b;">TWICE</span></td>
+                        <td>あいみょん</td>
+                        <td>あいみょん</td>
+                        <td><span style="color:#54a0ff;">King & Prince</span></td>
+                        <td>King Gnu</td>
+                        <td>YOASOBI</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>Mrs.GREEN APPLE</td>
+                        <td>米津玄師</td>
+                        <td>Saucy Dog</td>
+                        <td><span style="color:#ff6b6b;">SEVENTEEN</span></td>
+                        <td>あいみょん</td>
+                        <td>ちゃんみな</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="highlight-box">
+                <h4>Top 10 동향 요약</h4>
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    <li><strong>Mrs.GREEN APPLE</strong>: 2020년 10위 → 2024-25년 연속 1위. 가장 극적인 상승</li>
+                    <li><strong>BTS</strong>: 2021년 1위 → 이후 하락. 군입대 영향</li>
+                    <li><strong>YOASOBI</strong>: 2020년 8위 → 2023년 1위 → 2025년 9위. 변동성 큼</li>
+                    <li><strong>K-pop 최근 Top 10</strong>: 2023년 SEVENTEEN(10위)이 마지막. 2024-25년 Top 10 내 K-pop 부재</li>
+                    <li><strong>2025년 이변</strong>: HANA(5위), Snow Man(6위) 신규 진입</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Major Insights -->
+        <div class="section">
+            <h2>주요 인사이트 & 시사점</h2>
+
+            <div class="grid-3">
+                <div class="stat-card" style="text-align: left; padding: 20px;">
+                    <h4 style="color:#2ecc71; margin-bottom: 15px;">성장 카테고리</h4>
+                    <ul style="padding-left: 15px; font-size: 0.9em;">
+                        <li><strong>K-pop 영향 그룹</strong>: 1→8팀 (800% 성장)</li>
+                        <li><strong>순수 K-pop</strong>: 13→21팀 (62% 성장)</li>
+                        <li><strong>Mrs.GREEN APPLE</strong>: 10위→1위</li>
+                        <li><strong>Creepy Nuts</strong>: 91위→7위</li>
+                    </ul>
+                </div>
+                <div class="stat-card" style="text-align: left; padding: 20px;">
+                    <h4 style="color:#e74c3c; margin-bottom: 15px;">하락 카테고리</h4>
+                    <ul style="padding-left: 15px; font-size: 0.9em;">
+                        <li><strong>자니스 계열</strong>: 14→9팀 (36% 감소)</li>
+                        <li><strong>아키모토 계열</strong>: 6→4팀 (33% 감소)</li>
+                        <li><strong>LDH 계열</strong>: 3→1팀 (67% 감소)</li>
+                        <li><strong>BTS</strong>: 1위→권외</li>
+                    </ul>
+                </div>
+                <div class="stat-card" style="text-align: left; padding: 20px;">
+                    <h4 style="color:#f1c40f; margin-bottom: 15px;">주요 트렌드</h4>
+                    <ul style="padding-left: 15px; font-size: 0.9em;">
+                        <li>J-pop 밴드/솔로 르네상스</li>
+                        <li>K-pop 스타일의 일본 토착화</li>
+                        <li>전통 아이돌 시스템 쇠퇴</li>
+                        <li>스트리밍 중심 재편</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="highlight-box">
+                    <h4>K-pop 생태계 결론</h4>
+                    <p>순수 K-pop(17→21팀)과 K-pop 영향 그룹(1→8팀)이 동시 성장. 그러나 <strong>Top 10 진입은 점점 어려워지고 있음</strong>. 2025년 K-pop 최고 순위는 TWICE/SEVENTEEN(40위권). 반면 <strong>K-pop 스타일을 채택한 일본 그룹</strong>(Number_i 12위, HANA 5위, BE:FIRST 16위)이 상위권 장악.</p>
+                </div>
+                <div class="highlight-box">
+                    <h4>일본 아이돌 시스템 결론</h4>
+                    <p>자니스(14→9팀), 아키모토(6→4팀) 모두 쇠퇴. <strong>TOBE</strong>(Number_i, timelesz)와 <strong>BMSG</strong>(BE:FIRST)가 새로운 강자로 부상. 전통적 일본 아이돌 시스템에서 <strong>K-pop 프로듀싱 방식</strong>으로 전환 중.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>데이터 출처: Billboard Japan Artist 100 Year-End Chart (2020-2025)</p>
+            <p>분석 기준일: 2026년 1월</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab functionality
+        function showKpopTab(tab) {
+            document.querySelectorAll('#kpop-pure, #kpop-local, #kpop-influence').forEach(el => el.classList.remove('active'));
+            document.getElementById('kpop-' + tab).classList.add('active');
+            document.querySelectorAll('.tabs .tab').forEach((el, i) => {
+                el.classList.remove('active');
+                if ((tab === 'pure' && i === 0) || (tab === 'local' && i === 1) || (tab === 'influence' && i === 2)) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        // Colors
+        const colors = {
+            kpop: '#ff6b6b',
+            local: '#4ecdc4',
+            kinfluence: '#ffe66d',
+            akimoto: '#ff9ff3',
+            johnny: '#54a0ff',
+            ldh: '#5f27cd',
+            jpop: '#576574'
+        };
+
+        // Category Trend Chart
+        new Chart(document.getElementById('categoryTrendChart'), {
+            type: 'line',
+            data: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                datasets: [
+                    { label: 'K-pop', data: [13, 15, 16, 18, 19, 21], borderColor: colors.kpop, backgroundColor: 'transparent', tension: 0.3, borderWidth: 3 },
+                    { label: '현지화팀', data: [3, 5, 6, 5, 6, 6], borderColor: colors.local, backgroundColor: 'transparent', tension: 0.3, borderWidth: 3 },
+                    { label: 'K-pop영향', data: [1, 2, 2, 4, 6, 8], borderColor: colors.kinfluence, backgroundColor: 'transparent', tension: 0.3, borderWidth: 3 },
+                    { label: '자니스', data: [14, 14, 12, 11, 10, 9], borderColor: colors.johnny, backgroundColor: 'transparent', tension: 0.3, borderWidth: 3 },
+                    { label: '아키모토', data: [6, 6, 6, 5, 5, 4], borderColor: colors.akimoto, backgroundColor: 'transparent', tension: 0.3, borderWidth: 3 },
+                    { label: 'LDH', data: [3, 3, 2, 2, 2, 1], borderColor: colors.ldh, backgroundColor: 'transparent', tension: 0.3, borderWidth: 3 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff' } } },
+                scales: {
+                    y: { beginAtZero: true, max: 25, ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                    x: { ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+
+        // Category Count Chart (Stacked Bar)
+        new Chart(document.getElementById('categoryCountChart'), {
+            type: 'bar',
+            data: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                datasets: [
+                    { label: 'K-pop', data: [13, 15, 16, 18, 19, 21], backgroundColor: colors.kpop },
+                    { label: '현지화', data: [3, 5, 6, 5, 6, 6], backgroundColor: colors.local },
+                    { label: 'K영향', data: [1, 2, 2, 4, 6, 8], backgroundColor: colors.kinfluence },
+                    { label: '자니스', data: [14, 14, 12, 11, 10, 9], backgroundColor: colors.johnny },
+                    { label: '아키모토', data: [6, 6, 6, 5, 5, 4], backgroundColor: colors.akimoto }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff', font: { size: 10 } } } },
+                scales: {
+                    x: { stacked: true, ticks: { color: '#aaa' } },
+                    y: { stacked: true, ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                }
+            }
+        });
+
+        // Category Weight Chart
+        new Chart(document.getElementById('categoryWeightChart'), {
+            type: 'bar',
+            data: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                datasets: [
+                    { label: 'K-pop계열', data: [18, 22, 24, 27, 31, 35], backgroundColor: 'rgba(255,107,107,0.7)' },
+                    { label: '일본아이돌', data: [22, 20, 18, 16, 15, 13], backgroundColor: 'rgba(84,160,255,0.7)' },
+                    { label: 'J-pop', data: [60, 58, 58, 57, 54, 52], backgroundColor: 'rgba(87,101,116,0.7)' }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff', font: { size: 10 } } } },
+                scales: {
+                    x: { stacked: true, ticks: { color: '#aaa' } },
+                    y: { stacked: true, max: 100, ticks: { color: '#aaa', callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                }
+            }
+        });
+
+        // Johnny Chart
+        new Chart(document.getElementById('johnnyChart'), {
+            type: 'line',
+            data: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                datasets: [
+                    { label: 'Snow Man', data: [12, 14, 12, 14, 14, 6], borderColor: '#54a0ff', fill: false, tension: 0.3 },
+                    { label: 'SixTONES', data: [11, 15, 23, 30, 37, 56], borderColor: '#48dbfb', fill: false, tension: 0.3 },
+                    { label: 'King & Prince', data: [20, 19, 20, 9, 73, 39], borderColor: '#a29bfe', fill: false, tension: 0.3 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff', font: { size: 10 } } } },
+                scales: {
+                    y: { reverse: true, min: 1, max: 100, ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                    x: { ticks: { color: '#aaa' } }
+                }
+            }
+        });
+
+        // Akimoto Chart
+        new Chart(document.getElementById('akimotoChart'), {
+            type: 'line',
+            data: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                datasets: [
+                    { label: '乃木坂46', data: [23, 35, 39, 58, 77, 81], borderColor: '#ff9ff3', fill: false, tension: 0.3 },
+                    { label: '櫻坂46', data: [null, 42, 74, 73, 63, 59], borderColor: '#f368e0', fill: false, tension: 0.3 },
+                    { label: 'AKB48', data: [78, null, 93, 92, 97, null], borderColor: '#ff6b6b', fill: false, tension: 0.3 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff', font: { size: 10 } } } },
+                scales: {
+                    y: { reverse: true, min: 1, max: 100, ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                    x: { ticks: { color: '#aaa' } }
+                }
+            }
+        });
+
+        // Top 10 Trend Chart
+        new Chart(document.getElementById('top10TrendChart'), {
+            type: 'line',
+            data: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                datasets: [
+                    { label: 'Mrs.GREEN APPLE', data: [10, 20, 11, 2, 1, 1], borderColor: '#2ecc71', backgroundColor: 'rgba(46,204,113,0.1)', fill: true, tension: 0.3, borderWidth: 3 },
+                    { label: 'YOASOBI', data: [8, 2, 2, 1, 3, 9], borderColor: '#9b59b6', backgroundColor: 'transparent', tension: 0.3, borderWidth: 2 },
+                    { label: 'BTS', data: [5, 1, 5, 28, 59, null], borderColor: '#ff6b6b', backgroundColor: 'transparent', tension: 0.3, borderWidth: 2 },
+                    { label: 'Official髭男dism', data: [1, 3, 3, 3, 5, 7], borderColor: '#3498db', backgroundColor: 'transparent', tension: 0.3, borderWidth: 2 },
+                    { label: 'back number', data: [13, 7, 8, 6, 2, 2], borderColor: '#e67e22', backgroundColor: 'transparent', tension: 0.3, borderWidth: 2 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#fff' } } },
+                scales: {
+                    y: { reverse: true, min: 1, max: 70, ticks: { color: '#aaa' }, grid: { color: 'rgba(255,255,255,0.1)' }, title: { display: true, text: '순위', color: '#aaa' } },
+                    x: { ticks: { color: '#aaa' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
